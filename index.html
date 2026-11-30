@@ -509,8 +509,10 @@
     var blocks = [];
     t = t.replace(/```([\s\S]*?)```/g, function(m, code){ blocks.push(code); return '\u0000B' + (blocks.length-1) + '\u0000'; });
     t = t.replace(/^#{1,4}\s*(.+)$/gm, '<h4>$1</h4>');
-    t = t.replace(/^\s*\[x\]\s*(.*)$/gim, '<div class="tick done">☑ $1</div>');
-    t = t.replace(/^\s*\[\s\]\s*(.*)$/gm, '<div class="tick">☐ $1</div>');
+    t = t.replace(/^\s*[-*+]\s*\[[xX]\]\s*(.*)$/gm, '<div class="tick done">☑ $1</div>');
+    t = t.replace(/^\s*[-*+]\s*\[\s*\]\s*(.*)$/gm, '<div class="tick">☐ $1</div>');
+    t = t.replace(/^\s*\[[xX]\]\s*(.*)$/gm, '<div class="tick done">☑ $1</div>');
+    t = t.replace(/^\s*\[\s*\]\s*(.*)$/gm, '<div class="tick">☐ $1</div>');
     t = t.replace(/^\s*(?:[-*+])\s+(.*)$/gm, '<div class="li">• $1</div>');
     t = t.replace(/^\s*\d+\.\s+(.*)$/gm, '<div class="li">$1</div>');
     t = t.replace(/^&gt;\s?(.*)$/gm, '<div class="li" style="color:#9c8d78">$1</div>');
