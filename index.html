@@ -503,29 +503,48 @@
   }
 
   /* ── 마크다운 (안전 렌더) ── */
+  function inlineMd(s){
+    return s
+      .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+      .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>')
+      .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+      .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+      .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+  }
   function md(src){
-    var t = esc(src).replace(/\r\n/g, '\n').trim();
-    if(!t) return '';
-    var blocks = [];
-    t = t.replace(/```([\s\S]*?)```/g, function(m, code){ blocks.push(code); return '\u0000B' + (blocks.length-1) + '\u0000'; });
-    t = t.replace(/^#{1,4}\s*(.+)$/gm, '<h4>$1</h4>');
-    t = t.replace(/^\s*[-*+]\s*\[[xX]\]\s*(.*)$/gm, '<div class="tick done">☑ $1</div>');
-    t = t.replace(/^\s*[-*+]\s*\[\s*\]\s*(.*)$/gm, '<div class="tick">☐ $1</div>');
-    t = t.replace(/^\s*\[[xX]\]\s*(.*)$/gm, '<div class="tick done">☑ $1</div>');
-    t = t.replace(/^\s*\[\s*\]\s*(.*)$/gm, '<div class="tick">☐ $1</div>');
-    t = t.replace(/^\s*(?:[-*+])\s+(.*)$/gm, '<div class="li">• $1</div>');
-    t = t.replace(/^\s*\d+\.\s+(.*)$/gm, '<div class="li">$1</div>');
-    t = t.replace(/^&gt;\s?(.*)$/gm, '<div class="li" style="color:#9c8d78">$1</div>');
-    t = t.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
-    t = t.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>');
-    t = t.replace(/`([^`\n]+)`/g, '<code>$1</code>');
-    t = t.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
-    t = t.replace(/(^|[\s(>])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
-    t = t.replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
-    t = '<p>' + t + '</p>';
-    t = t.replace(/<p>\s*<\/p>/g, '');
-    t = t.replace(/\u0000B(\d+)\u0000/g, function(m,i){ return '<pre>' + (blocks[+i] || '') + '</pre>'; });
-    return t;
+    var raw = esc(src).replace(/\r\n/g, '\n').trim();
+    if(!raw) return '';
+    var lines = raw.split('\n');
+    var out = [], para = [], code = null, i, line, m;
+    var flush = function(){
+      if(para.length){
+        out.push('<p>' + para.map(inlineMd).join('<br>') + '</p>');
+        para = [];
+      }
+    };
+    for(i = 0; i < lines.length; i++){
+      line = lines[i];
+      if(code !== null){
+        if(/^\s*```/.test(line)){ out.push('<pre>' + code.join('\n') + '</pre>'); code = null; }
+        else code.push(line);
+        continue;
+      }
+      if(/^\s*```/.test(line)){ flush(); code = []; continue; }
+      if(!line.trim()){ flush(); continue; }
+      if((m = line.match(/^\s*#{1,6}\s*(.+)$/))){ flush(); out.push('<h4>' + inlineMd(m[1]) + '</h4>'); continue; }
+      if((m = line.match(/^\s*[-*+]\s*\[[xX]\]\s*(.*)$/))){ flush(); out.push('<div class="tick done">☑ ' + inlineMd(m[1]) + '</div>'); continue; }
+      if((m = line.match(/^\s*[-*+]\s*\[\s*\]\s*(.*)$/))){ flush(); out.push('<div class="tick">☐ ' + inlineMd(m[1]) + '</div>'); continue; }
+      if((m = line.match(/^\s*\[[xX]\]\s*(.*)$/))){ flush(); out.push('<div class="tick done">☑ ' + inlineMd(m[1]) + '</div>'); continue; }
+      if((m = line.match(/^\s*\[\s*\]\s*(.*)$/))){ flush(); out.push('<div class="tick">☐ ' + inlineMd(m[1]) + '</div>'); continue; }
+      if((m = line.match(/^\s*[-*+]\s+(.*)$/))){ flush(); out.push('<div class="li">• ' + inlineMd(m[1]) + '</div>'); continue; }
+      if((m = line.match(/^\s*\d+[.)]\s+(.*)$/))){ flush(); out.push('<div class="li">' + inlineMd(m[1]) + '</div>'); continue; }
+      if((m = line.match(/^\s*&gt;\s?(.*)$/))){ flush(); out.push('<div class="li" style="color:#9c8d78">' + inlineMd(m[1]) + '</div>'); continue; }
+      if(/^\s*(-{3,}|\*{3,})\s*$/.test(line)){ flush(); out.push('<hr>'); continue; }
+      para.push(line.trim());
+    }
+    if(code !== null && code.length) out.push('<pre>' + code.join('\n') + '</pre>');
+    flush();
+    return out.join('');
   }
   function plain(src, max){
     var t = String(src || '')
