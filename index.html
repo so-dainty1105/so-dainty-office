@@ -310,7 +310,7 @@
   }
   .roundbtn:active{transform:scale(.96)}
   .send{width:40px;height:40px;border-radius:50%;border:0;background:var(--dark);color:#fff;font-size:17px;
-    display:grid;place-items:center;box-shadow:0 8px 18px -10px rgba(63,54,41,.9);cursor:pointer;flex:none;font-family:inherit}
+    display:grid;place-items:center;box-shadow:0 8px 18px -10px rgba(63,54,41,.9);cursor:pointer;flex:none;font-family:inherit;text-decoration:none}
   .send:active{transform:scale(.96)}
   .send:disabled{background:#cdbfa8;box-shadow:none;cursor:default}
   .dockextra{display:none;flex-direction:column;gap:6px}
@@ -414,7 +414,7 @@
     <div class="dockrow">
       <input type="text" id="qi-title" placeholder="지시 제목을 적어 주세요" autocomplete="off" enterkeyhint="send">
       <button class="roundbtn" id="qi-more" type="button" title="내용·담당 추가" aria-expanded="false">＋</button>
-      <button class="send" id="qi-send" type="button" title="지시 등록" aria-label="지시 등록">↑</button>
+      <a class="send" id="qi-send" href="https://github.com/so-dainty1105/so-dainty-office/issues/new" target="_blank" rel="noopener" title="지시 등록" aria-label="지시 등록">↑</a>
     </div>
     <div class="dockextra" id="qi-extra">
       <textarea id="qi-body" placeholder="지시 내용 (선택)"></textarea>
@@ -424,6 +424,8 @@
     </div>
     <div class="dockhint">등록을 누르면 <b>GitHub 새 이슈 작성 화면</b>이 열려요. 폰에 로그인돼 있으면 그대로 등록하면 됩니다.</div>
   </div>
+
+  <a id="opener" hidden target="_blank" rel="noopener"></a>
 
   <footer>
     <span>DAIN’S SECRETARIAT · 2026</span>
@@ -519,6 +521,7 @@
     t = t.replace(/(^|[\s(>])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
     t = t.replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
     t = '<p>' + t + '</p>';
+    t = t.replace(/<p>\s*<\/p>/g, '');
     t = t.replace(/\u0000B(\d+)\u0000/g, function(m,i){ return '<pre>' + (blocks[+i] || '') + '</pre>'; });
     return t;
   }
@@ -529,6 +532,7 @@
       .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
       .replace(/https?:\/\/\S+/g, ' ')
       .replace(/^#{1,6}\s*/gm, '')
+      .replace(/\[[ xX]\]\s*/g, '')
       .replace(/[*_`>]/g, '')
       .replace(/\s+/g, ' ')
       .trim();
@@ -862,6 +866,11 @@
     lsSet(FOLD_KEY, folded);
   }
 
+  function openUrl(u){
+    var a = $('opener');
+    if(a){ a.href = u; a.click(); } else { window.open(u, '_blank', 'noopener'); }
+  }
+
   /* ── 이벤트 ── */
   // 핀: 한 번 누르면 그 방 필터, 두 번 누르면 노션 방 열기
   var tapTimer = null;
@@ -870,7 +879,7 @@
       var room = pin.getAttribute('data-room');
       if(tapTimer){
         clearTimeout(tapTimer); tapTimer = null;
-        if(ROOMS[room]) window.open(ROOMS[room].notion, '_blank', 'noopener');
+        if(ROOMS[room]) openUrl(ROOMS[room].notion);
         return;
       }
       tapTimer = setTimeout(function(){
@@ -879,7 +888,10 @@
         lsSet(PICK_KEY, state.room);
         renderPins(); renderRoomBar(); renderChips(); renderCards();
         var bar = $('roombar');
-        if(bar && bar.scrollIntoView) bar.scrollIntoView({behavior:'smooth', block:'center'});
+        if(bar){
+          var r = bar.getBoundingClientRect();
+          if(r.top < 0 || r.bottom > window.innerHeight) bar.scrollIntoView({behavior:'smooth', block:'center'});
+        }
       }, 260);
     });
   });
@@ -962,29 +974,37 @@
     if(on) setTimeout(function(){ $('qi-body').focus(); }, 60);
   });
 
-  function sendIssue(){
+  function buildIssueUrl(){
+    var title = ($('qi-title').value || '').trim();
+    var body = ($('qi-body').value || '').trim();
+    var labels = ['room:' + state.dockRoom, 'status:todo', 'owner:' + state.dockOwner];
+    return 'https://github.com/' + REPO + '/issues/new' +
+      '?title=' + encodeURIComponent(title) +
+      '&body=' + encodeURIComponent(body) +
+      '&labels=' + encodeURIComponent(labels.join(','));
+  }
+  function syncSend(){ $('qi-send').href = buildIssueUrl(); }
+
+  $('qi-send').addEventListener('click', function(e){
     var title = ($('qi-title').value || '').trim();
     if(!title){
+      e.preventDefault();
       $('qi-title').focus();
       $('qi-title').style.borderColor = '#e7a3a3';
       setTimeout(function(){ $('qi-title').style.borderColor = ''; }, 1200);
       return;
     }
-    var body = ($('qi-body').value || '').trim();
-    var labels = ['room:' + state.dockRoom, 'status:todo', 'owner:' + state.dockOwner];
-    var url = 'https://github.com/' + REPO + '/issues/new' +
-      '?title=' + encodeURIComponent(title) +
-      '&body=' + encodeURIComponent(body) +
-      '&labels=' + encodeURIComponent(labels.join(','));
-    window.open(url, '_blank', 'noopener');
-  }
-  $('qi-send').addEventListener('click', sendIssue);
+    syncSend();
+  });
+  $('qi-title').addEventListener('input', syncSend);
+  $('qi-body').addEventListener('input', syncSend);
   $('qi-title').addEventListener('keydown', function(e){
-    if(e.key === 'Enter'){ e.preventDefault(); sendIssue(); }
+    if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); $('qi-send').click(); }
   });
 
   /* ── 시작 ── */
   syncDockRooms();
+  syncSend();
   var savedRoom = lsGet(PICK_KEY);
   if(savedRoom && (savedRoom === 'all' || ROOMS[savedRoom])) state.room = savedRoom;
   setFold(lsGet(FOLD_KEY) === true);
