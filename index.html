@@ -231,6 +231,27 @@
   .b.owner.zzik{color:#b32443;background:#fdeef2;border-color:#fbd4de}
   .b.owner.claude{color:#6d3fc0;background:#f1ecfd;border-color:#ded1fa}
   .b.owner.muse{color:#0e7490;background:#e6f9fd;border-color:#bfeefb}
+  .b.owner.chatgpt{color:#0b6e4f;background:#e6f7ef;border-color:#bfe8d2}
+
+  /* ── secretary offices ── */
+  .secs{display:flex;flex-direction:column;gap:8px}
+  .secs h2{margin:2px 2px 0;font-size:13px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+  .secs .sub{margin:0 2px;font-size:11px;color:var(--ink-soft);line-height:1.45}
+  .secgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seccard{
+    text-align:left;font-family:inherit;cursor:pointer;
+    background:var(--paper);border:1px solid var(--line);border-radius:15px;
+    padding:11px 12px 10px;color:inherit;
+    box-shadow:0 8px 18px -17px rgba(110,86,50,.9);
+    border-top:3px solid var(--c,#c9992f);
+  }
+  .seccard:active{transform:scale(.985)}
+  .seccard.on{outline:2px solid var(--c,#c9992f);outline-offset:-2px}
+  .seccard .nm{font-size:13px;font-weight:800;letter-spacing:-.01em}
+  .seccard .role{font-size:11px;color:var(--ink-soft);line-height:1.5;margin-top:3px;word-break:keep-all}
+  .seccard .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:10.5px;font-weight:800;color:#8a7551}
+  .seccard .ft a{color:#8a6a2f;text-decoration:none;border-bottom:1px solid #e2d2b3;padding-bottom:1px}
+  @media (max-width:420px){ .secgrid{grid-template-columns:1fr 1fr} .seccard{padding:10px} }
   .b .nd{font-size:9.5px;opacity:.7;font-weight:700}
   .ctitle{font-size:13.5px;font-weight:800;letter-spacing:-.015em;line-height:1.35;color:var(--ink);word-break:keep-all}
   .card.done .ctitle{color:#7d6f5b}
@@ -420,6 +441,12 @@
     </div>
   </section>
 
+  <section class="secs" id="secs" aria-label="비서 사무실">
+    <h2>🪑 비서 사무실</h2>
+    <p class="sub">비서별 사무실이에요. 카드를 누르면 그 비서의 지시만 보여요.</p>
+    <div class="secgrid" id="secgrid"></div>
+  </section>
+
   <div class="dock" id="dock">
     <div class="dockrow">
       <div class="dockchips" id="dockrooms"></div>
@@ -467,10 +494,25 @@
     '기록실': { icon:'🪶', c:'#ec4899', notion:'https://app.notion.com/p/428779098160819f8470d29ed7509c0d', desc:'블로그 글감 · 초안 · 색인' },
     'HR실':   { icon:'🗂️', c:'#0ea5e9', notion:'https://app.notion.com/p/4287790981608131b867f97e56471e0c', desc:'이직 준비 · 지원 현황 · 면접' },
     '운동실': { icon:'💪', c:'#84cc16', notion:'https://app.notion.com/p/4297790981608125a751f8e0a147cc7d', desc:'운동 루틴 · 1일차 기록 · 무릎 · 담당 찌끌' },
-    '마케팅실': { icon:'📣', c:'#f97316', notion:'https://app.notion.com/p/436779098160813c8bfff7576e37f1a5', desc:'akoreanname·jarihana 홍보 · 캠페인' }
+    '마케팅실': { icon:'📣', c:'#f97316', notion:'https://app.notion.com/p/436779098160813c8bfff7576e37f1a5', desc:'akoreanname·jarihana 홍보 · 캠페인 · 담당 뮤즈' },
+    '뮤즈 사무실': { icon:'✨', c:'#06b6d4', notion:'https://app.notion.com/p/4367790981608143a7eae5ee55ff7189', desc:'뮤즈(모조) · 마케팅 + 총괄 관리' },
+    '피클 사무실': { icon:'🤖', c:'#f43f5e', notion:'https://app.notion.com/p/43677909816081a393cceb7d5870120e', desc:'피클(찌끌) · 대표실 · 아침 브리핑 · 운동실' },
+    '클로드 듀엣 사무실': { icon:'🧠', c:'#8b5cf6', notion:'https://app.notion.com/p/436779098160813c9df6db22c750ece4', desc:'클로드 듀엣 · 메일 · 캘린더 · 노션 · 일정과 회신' },
+    '챗지피티 닷 사무실': { icon:'💬', c:'#10a37f', notion:'https://app.notion.com/p/43677909816081a09fcac2de568bb17d', desc:'챗지피티 닷 · AI 활용 팁 · 소식 · 업무 보조' }
   };
-  var ROOM_ORDER = ['대표실','실험실','기획실','기록실','HR실','운동실','마케팅실'];
-  var OWNS = { '찌끌':{ cls:'zzik', mark:'🤖' }, '클로드':{ cls:'claude', mark:'🧠' }, '뮤즈':{ cls:'muse', mark:'✨' } };
+  var ROOM_ORDER = ['대표실','실험실','기획실','기록실','HR실','운동실','마케팅실','뮤즈 사무실','피클 사무실','클로드 듀엣 사무실','챗지피티 닷 사무실'];
+  var OWNS = {
+    '뮤즈':{ cls:'muse', mark:'✨', label:'뮤즈(모조)', c:'#06b6d4' },
+    '찌끌':{ cls:'zzik', mark:'🤖', label:'피클(찌끌)', c:'#f43f5e' },
+    '클로드':{ cls:'claude', mark:'🧠', label:'클로드 듀엣', c:'#8b5cf6' },
+    '챗지피티':{ cls:'chatgpt', mark:'💬', label:'챗지피티 닷', c:'#10a37f' }
+  };
+  var SECS = [
+    { room:'뮤즈 사무실', owner:'뮤즈', name:'✨ 뮤즈(모조)', role:'마케팅 + 총괄 관리' },
+    { room:'피클 사무실', owner:'찌끌', name:'🤖 피클(찌끌)', role:'대표실 · 아침 브리핑 · 운동실' },
+    { room:'클로드 듀엣 사무실', owner:'클로드', name:'🧠 클로드 듀엣', role:'메일 · 캘린더 · 노션 · 일정과 회신' },
+    { room:'챗지피티 닷 사무실', owner:'챗지피티', name:'💬 챗지피티 닷', role:'AI 활용 팁 · 소식 · 업무 보조' }
+  ];
 
   var state = {
     issues: [],
@@ -715,7 +757,7 @@
   function ownerBadge(own){
     if(!own) return '';
     var o = OWNS[own] || { cls:'', mark:'👤' };
-    return '<span class="b owner ' + o.cls + '">' + o.mark + ' ' + esc(own) + '</span>';
+    return '<span class="b owner ' + o.cls + '">' + o.mark + ' ' + esc(o.label || own) + '</span>';
   }
 
   function renderPins(){
@@ -883,7 +925,28 @@
       });
   }
 
+  function secOpen(sec){
+    return state.issues.filter(function(i){
+      return i.status !== 'done' && (i.room === sec.room || i.owner === sec.owner);
+    }).length;
+  }
+  function renderSecs(){
+    var grid = $('secgrid');
+    if(!grid) return;
+    grid.innerHTML = SECS.map(function(sec){
+      var r = ROOMS[sec.room];
+      var n = state.issues.length ? secOpen(sec) : null;
+      return '<div class="seccard' + (state.room === sec.room ? ' on' : '') + '" role="button" tabindex="0" data-secroom="' + sec.room + '" style="--c:' + r.c + '" aria-label="' + sec.name + ' 사무실 지시만 보기">' +
+        '<div class="nm">' + sec.name + ' 사무실</div>' +
+        '<div class="role">' + esc(sec.role) + '</div>' +
+        '<div class="ft"><span>열린 지시 ' + (n === null ? '–' : n) + '건</span>' +
+        '<a href="' + r.notion + '" target="_blank" rel="noopener">노션 사무실 ↗</a></div>' +
+      '</div>';
+    }).join('');
+  }
+
   function renderAll(){
+    renderSecs();
     renderPins();
     renderRoomBar();
     renderLive();
@@ -934,6 +997,16 @@
   });
 
   document.addEventListener('click', function(e){
+    var sec = e.target.closest ? e.target.closest('[data-secroom]') : null;
+    if(sec && !e.target.closest('a')){
+      var sroom = sec.getAttribute('data-secroom');
+      state.room = (state.room === sroom) ? 'all' : sroom;
+      lsSet(PICK_KEY, state.room);
+      renderAll();
+      var cards = $('cards');
+      if(cards) cards.scrollIntoView({behavior:'smooth', block:'start'});
+      return;
+    }
     var t = e.target.closest ? e.target.closest('[data-room],[data-status]') : null;
     if(!t) return;
     var room = t.getAttribute('data-room');
@@ -986,7 +1059,7 @@
       return '<button type="button" class="dchip' + (state.dockRoom === r ? ' on' : '') + '" style="--c:' + ROOMS[r].c + '" data-room="' + r + '">' + ROOMS[r].icon + ' ' + r + '</button>';
     }).join('');
     $('dockowners').innerHTML = Object.keys(OWNS).map(function(o){
-      return '<button type="button" class="dchip owner' + (state.dockOwner === o ? ' on' : '') + '" style="--c:' + (o === '찌끌' ? '#f43f5e' : o === '뮤즈' ? '#06b6d4' : '#8b5cf6') + '" data-owner="' + o + '">' + OWNS[o].mark + ' ' + o + '</button>';
+      return '<button type="button" class="dchip owner' + (state.dockOwner === o ? ' on' : '') + '" style="--c:' + OWNS[o].c + '" data-owner="' + o + '">' + OWNS[o].mark + ' ' + (OWNS[o].label || o) + '</button>';
     }).join('');
   }
   $('dockrooms').addEventListener('click', function(e){
@@ -1045,6 +1118,7 @@
   var savedRoom = lsGet(PICK_KEY);
   if(savedRoom && (savedRoom === 'all' || ROOMS[savedRoom])) state.room = savedRoom;
   setFold(lsGet(FOLD_KEY) === true);
+  renderSecs();
   renderChips();
   load(false);
 
