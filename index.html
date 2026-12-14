@@ -230,6 +230,7 @@
   .b.owner{background:#f7f1e6;color:#8a7551;border-color:#eadfc9}
   .b.owner.zzik{color:#b32443;background:#fdeef2;border-color:#fbd4de}
   .b.owner.claude{color:#6d3fc0;background:#f1ecfd;border-color:#ded1fa}
+  .b.owner.muse{color:#0e7490;background:#e6f9fd;border-color:#bfeefb}
   .b .nd{font-size:9.5px;opacity:.7;font-weight:700}
   .ctitle{font-size:13.5px;font-weight:800;letter-spacing:-.015em;line-height:1.35;color:var(--ink);word-break:keep-all}
   .card.done .ctitle{color:#7d6f5b}
@@ -386,6 +387,10 @@
         <span class="dot"></span>💪 운동실<span class="cnt" data-cnt="운동실">–</span>
       </button>
 
+      <button class="pin" type="button" data-room="마케팅실" style="--x:50%;--y:66%;--c:#f97316" aria-label="마케팅실 지시만 보기">
+        <span class="dot"></span>📣 마케팅실<span class="cnt" data-cnt="마케팅실">–</span>
+      </button>
+
       <span class="tag">☕ 탕비실</span>
     </div>
 
@@ -461,10 +466,11 @@
     '기획실': { icon:'💡', c:'#6366f1', notion:'https://app.notion.com/p/428779098160811a80c2f83c8370d1db', desc:'마케팅 · 채널 · 캠페인' },
     '기록실': { icon:'🪶', c:'#ec4899', notion:'https://app.notion.com/p/428779098160819f8470d29ed7509c0d', desc:'블로그 글감 · 초안 · 색인' },
     'HR실':   { icon:'🗂️', c:'#0ea5e9', notion:'https://app.notion.com/p/4287790981608131b867f97e56471e0c', desc:'이직 준비 · 지원 현황 · 면접' },
-    '운동실': { icon:'💪', c:'#84cc16', notion:'https://app.notion.com/p/4297790981608125a751f8e0a147cc7d', desc:'운동 루틴 · 1일차 기록 · 무릎 · 담당 찌끌' }
+    '운동실': { icon:'💪', c:'#84cc16', notion:'https://app.notion.com/p/4297790981608125a751f8e0a147cc7d', desc:'운동 루틴 · 1일차 기록 · 무릎 · 담당 찌끌' },
+    '마케팅실': { icon:'📣', c:'#f97316', notion:'https://app.notion.com/p/436779098160813c8bfff7576e37f1a5', desc:'홍보 · 캠페인 · 콘텐츠 · 담당 뮤즈' }
   };
-  var ROOM_ORDER = ['대표실','실험실','기획실','기록실','HR실','운동실'];
-  var OWNS = { '찌끌':{ cls:'zzik', mark:'🤖' }, '클로드':{ cls:'claude', mark:'🧠' } };
+  var ROOM_ORDER = ['대표실','실험실','기획실','기록실','HR실','운동실','마케팅실'];
+  var OWNS = { '찌끌':{ cls:'zzik', mark:'🤖' }, '클로드':{ cls:'claude', mark:'🧠' }, '뮤즈':{ cls:'muse', mark:'✨' } };
 
   var state = {
     issues: [],
@@ -980,7 +986,7 @@
       return '<button type="button" class="dchip' + (state.dockRoom === r ? ' on' : '') + '" style="--c:' + ROOMS[r].c + '" data-room="' + r + '">' + ROOMS[r].icon + ' ' + r + '</button>';
     }).join('');
     $('dockowners').innerHTML = Object.keys(OWNS).map(function(o){
-      return '<button type="button" class="dchip owner' + (state.dockOwner === o ? ' on' : '') + '" style="--c:' + (o === '찌끌' ? '#f43f5e' : '#8b5cf6') + '" data-owner="' + o + '">' + OWNS[o].mark + ' ' + o + '</button>';
+      return '<button type="button" class="dchip owner' + (state.dockOwner === o ? ' on' : '') + '" style="--c:' + (o === '찌끌' ? '#f43f5e' : o === '뮤즈' ? '#06b6d4' : '#8b5cf6') + '" data-owner="' + o + '">' + OWNS[o].mark + ' ' + o + '</button>';
     }).join('');
   }
   $('dockrooms').addEventListener('click', function(e){
